@@ -27,7 +27,28 @@ a single query) to a decoder attention result.
 ## Installation
 
 Python 3.9+; use a matched torch/torchvision build for your CUDA version.
-For a modern environment:
+
+### Conda (recommended)
+
+Create a Conda base environment using the provided TXT file and install the
+project's Python dependencies:
+
+```bash
+conda create -n sc-transformer -c conda-forge --file conda-requirements.txt
+conda activate sc-transformer
+python -m pip install -r requirements.txt
+python main.py --smoke-test --device cpu
+python -m unittest discover -v -s tests
+```
+
+Alternatively, from the project root, run `conda env create -f environment.yml`.
+For an exact CPU-validated direct dependency set, replace the pip installation
+step with `python -m pip install -r requirements-tested-cpu.txt`. This CPU
+variant is not intended for GPU training. For CUDA training, install the
+appropriate matched PyTorch and torchvision builds and then the project
+requirements.
+
+### venv alternative
 
 ```bash
 python -m venv .venv
@@ -141,3 +162,25 @@ figure-generation scripts were not supplied; this is a new extraction helper.
 See [REPRODUCTION.md](REPRODUCTION.md) for code-versus-paper deviations,
 changes made during cleanup, and testing boundaries. For a description of
 third-party code attribution, see [NOTICE.md](NOTICE.md).
+
+
+## Citation and references
+
+If this work is useful in your research, please cite the original publication:
+
+```bibtex
+@inproceedings{baik2022sctransformer,
+  title={Spatial-Channel Transformer for Scene Recognition},
+  author={Baik, Seunghyun and Seong, Hongje and Lee, Youngjo and Kim, Euntai},
+  booktitle={2022 International Joint Conference on Neural Networks (IJCNN)},
+  year={2022},
+  publisher={IEEE},
+  doi={10.1109/IJCNN55064.2022.9891998}
+}
+```
+
+- [CITATION.cff](CITATION.cff) supplies GitHub's citation metadata.
+- [references.bib](references.bib) contains the paper's own citation as well
+  as key referenced works on Places, ResNet, Transformer, DETR, CBAM,
+  AdaBelief, and channel-wise positional information.
+- Research output record: [Yonsei University](https://yonsei.elsevierpure.com/en/publications/spatial-channel-transformer-for-scene-recognition/).

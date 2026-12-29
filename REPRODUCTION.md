@@ -50,3 +50,5 @@ AdaBelief 0.2.1. Synthetic tests do not establish Places365 accuracy.
   performed.
 
 No new empirical accuracy claim is made.
+
+Conda bootstrap and environment files are provided; Conda itself was not available in the validation environment. Dependencies were installed with pip into an isolated directory and tested as described above.

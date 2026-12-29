@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this implementation, please cite the original paper."
+title: "SC-Transformer: Spatial-Channel Transformer for Scene Recognition"
+type: software
+authors:
+  - family-names: Baik
+    given-names: Seunghyun
+  - family-names: Seong
+    given-names: Hongje
+  - family-names: Lee
+    given-names: Youngjo
+  - family-names: Kim
+    given-names: Euntai
+repository-code: "https://github.com/SeungHyun104/SC-Transformer"
+preferred-citation:
+  type: conference-paper
+  title: "Spatial-Channel Transformer for Scene Recognition"
+  authors:
+    - family-names: Baik
+      given-names: Seunghyun
+    - family-names: Seong
+      given-names: Hongje
+    - family-names: Lee
+      given-names: Youngjo
+    - family-names: Kim
+      given-names: Euntai
+  conference:
+    name: "2022 International Joint Conference on Neural Networks (IJCNN)"
+  year: 2022
+  doi: "10.1109/IJCNN55064.2022.9891998"
+  url: "https://doi.org/10.1109/IJCNN55064.2022.9891998"
