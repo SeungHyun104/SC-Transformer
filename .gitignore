@@ -10,3 +10,6 @@ places365standard_easyformat/
 *.pt
 *.ckpt
 .DS_Store
+
+.ruff_cache/
+.pytest_cache/

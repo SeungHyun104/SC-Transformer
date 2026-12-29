@@ -1,12 +1,14 @@
 """Export the decoder's spatial and channel attention for a single input image."""
-import argparse
+
 from pathlib import Path
+
 import numpy as np
 import torch
 from PIL import Image
 from torchvision import transforms
-from main import build_parser
-from models.detr import build_model
+
+from models.sc_transformer import build_model
+from train import build_parser
 
 
 def decoder_attention(model, images, layer=-1):
@@ -30,7 +32,12 @@ def decoder_attention(model, images, layer=-1):
 def main():
     p = build_parser()
     p.add_argument("--image", type=Path, required=True)
-    p.add_argument("--layer", type=int, default=-1, help="Decoder layer index (default: last, as in paper)")
+    p.add_argument(
+        "--layer",
+        type=int,
+        default=-1,
+        help="Decoder layer index (default: last, as in paper)",
+    )
     p.add_argument("--attention-output", type=Path, default=Path("attention.npz"))
     args = p.parse_args()
     if not args.resume:
@@ -39,13 +46,21 @@ def main():
     model = build_model(args).to(device).eval()
     checkpoint = torch.load(args.resume, map_location=device, weights_only=True)
     model.load_state_dict(checkpoint["model"])
-    transform = transforms.Compose([
-        transforms.Resize(256), transforms.CenterCrop(224), transforms.ToTensor(),
-        transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
+    transform = transforms.Compose(
+        [
+            transforms.Resize(256),
+            transforms.CenterCrop(224),
+            transforms.ToTensor(),
+            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+        ]
+    )
     with Image.open(args.image) as im:
         x = transform(im.convert("RGB")).unsqueeze(0).to(device)
     logits, spatial, channel = decoder_attention(model, x, args.layer)
-    out = {"logits": logits.cpu().numpy(), "predicted_class_index": logits.argmax(dim=1).cpu().numpy()}
+    out = {
+        "logits": logits.cpu().numpy(),
+        "predicted_class_index": logits.argmax(dim=1).cpu().numpy(),
+    }
     if spatial is not None:
         out["spatial_attention"] = spatial.cpu().numpy().reshape(-1, 7, 7)
     if channel is not None:

@@ -3,30 +3,51 @@
 Preserves the original frozen BatchNorm and pre-pooling 7x7 features.
 Pretrained weights are supplied explicitly rather than downloaded implicitly.
 """
+
 from pathlib import Path
+
 import torch
-from torch import nn
 import torchvision.models as models
+from torch import nn
 
 
 class FrozenBatchNorm2d(nn.Module):
     def __init__(self, n):
         super().__init__()
         for name, value in (
-            ("weight", torch.ones(n)), ("bias", torch.zeros(n)),
-            ("running_mean", torch.zeros(n)), ("running_var", torch.ones(n)),
+            ("weight", torch.ones(n)),
+            ("bias", torch.zeros(n)),
+            ("running_mean", torch.zeros(n)),
+            ("running_var", torch.ones(n)),
         ):
             self.register_buffer(name, value)
 
-    def _load_from_state_dict(self, state_dict, prefix, local_metadata, strict,
-                              missing_keys, unexpected_keys, error_msgs):
+    def _load_from_state_dict(
+        self,
+        state_dict,
+        prefix,
+        local_metadata,
+        strict,
+        missing_keys,
+        unexpected_keys,
+        error_msgs,
+    ):
         state_dict.pop(prefix + "num_batches_tracked", None)
         super()._load_from_state_dict(
-            state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs)
+            state_dict,
+            prefix,
+            local_metadata,
+            strict,
+            missing_keys,
+            unexpected_keys,
+            error_msgs,
+        )
 
     def forward(self, x):
-        w, b, mean, var = (getattr(self, key).reshape(1, -1, 1, 1)
-                           for key in ("weight", "bias", "running_mean", "running_var"))
+        w, b, mean, var = (
+            getattr(self, key).reshape(1, -1, 1, 1)
+            for key in ("weight", "bias", "running_mean", "running_var")
+        )
         scale = w * (var + 1e-5).rsqrt()
         return x * scale + (b - mean * scale)
 
@@ -48,13 +69,15 @@ def build_backbone(args):
     if name not in ("resnet18", "resnet50"):
         raise ValueError("Supported backbones: resnet18 and resnet50")
     backbone = getattr(models, name)(
-        weights=None, num_classes=365, norm_layer=FrozenBatchNorm2d)
+        weights=None, num_classes=365, norm_layer=FrozenBatchNorm2d
+    )
     path = Path(args.backbone_weights or f"{name}_places365.pth.tar")
     if not args.random_backbone:
         if not path.is_file():
             raise FileNotFoundError(
                 f"Missing Places365 backbone weights: {path}. "
-                "Supply --backbone-weights or use --random-backbone only for smoke tests.")
+                "Supply --backbone-weights or use --random-backbone only for smoke tests."
+            )
         state = torch.load(path, map_location="cpu", weights_only=True)
         state = state.get("state_dict", state)
         state = {k.removeprefix("module."): v for k, v in state.items()}

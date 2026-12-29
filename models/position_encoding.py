@@ -1,5 +1,7 @@
 """Original normalized 1-D sinusoidal positional encoding for B,D,S tokens."""
+
 import math
+
 import torch
 from torch import nn
 
