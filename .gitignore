@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+runs/
+data/
+places365standard_easyformat/
+*.pth
+*.pth.tar
+*.pt
+*.ckpt
+.DS_Store
